@@ -14,6 +14,7 @@ function home(){
  '<button class="tile" onclick="go(\'#/tools\')">'+ico('wrench',24)+'<span class="tt">العدد والأدوات</span><span class="ct">'+DB.tools.length+' أداة وطريقة استخدامها</span></button>'+
  '<button class="tile" onclick="go(\'#/models\')">'+ico('tag',24)+'<span class="tt">أرقام الموديلات</span><span class="ct">اقرا اسم الموديل</span></button>'+
  '<button class="tile" onclick="go(\'#/boards\')">'+ico('gear',24)+'<span class="tt">البوردة</span><span class="ct">'+(((window.DB.boards||[]).length))+' لوحة بمنافذها وأكوادها</span></button>'+
+ '<button class="tile" onclick="go(\'#/boxes\')">'+ico('gear',24)+'<span class="tt">صناديق الكهربا</span><span class="ct">'+(((window.DB.boxes||{}).items||[]).length)+' صورة من الميدان</span></button>'+
  '<button class="tile wide" onclick="go(\'#/catalogs\')">'+ico('lib',24)+'<span class="tt">الكتالوجات المترجمة</span><span class="ct">'+((window.DB.catIndex||[]).length)+' كتالوج مترجم · يفتح بدون نت</span></button>'+
  '</div><div class="hint">الأكواد كلها من أدلة خدمة الشركات نفسها. لو الكود مش موجود، ابعت صورة الشاشة وأنا أضيفه.</div>';
 }
@@ -248,6 +249,7 @@ function route(){
  else if(p[0]==="model"){html=modelDetail(p[1])}
  else if(p[0]==="catalogs"){html=catalogsPage()}
  else if(p[0]==="boards"){html=boardsPage();nav="#/"} else if(p[0]==="board"){html=boardDetail(p[1])}
+ else if(p[0]==="boxes"){html=boxesPage();nav="#/"}
  else if(p[0]==="search"){html=searchPage();nav="#/search"}
  else html=notFound();
  app.innerHTML=html;
@@ -344,6 +346,20 @@ function catDetail(id){
 }
 
 /* ===== قسم البوردة ===== */
+function boxesPage(){
+ const B=(window.DB&&DB.boxes)||null;
+ if(!B||!B.items)return notFound();
+ return head('صناديق الكهربا','من الميدان — طابق اللي قدامك')+'<div class="detail">'+backBtn('#/')+
+  '<h2>صناديق الكهربا من الميدان</h2><p>'+esc(B.intro)+'</p>'+
+  '<div class="box"><h3>أول 5 دقايق عند أي صندوق</h3><ol>'+B.steps.map(function(s){return '<li>'+esc(s)+'</li>'}).join('')+'</ol></div>'+
+  B.items.map(function(it){
+   return '<div class="box"><h3>'+esc(it.t)+'</h3><img loading="lazy" src="'+it.f+'" alt="'+esc(it.t)+'" style="width:100%;border-radius:10px;display:block">'+
+    '<p style="font-size:13.5px;margin:8px 0 0">'+esc(it.cap)+'</p>'+
+    '<p style="font-size:13px;opacity:.85;margin:4px 0 0"><b>بص على إيه:</b> '+esc(it.look)+'</p>'+
+    '<p style="font-size:11.5px;opacity:.6;margin:6px 0 0">'+esc(B.credit)+'</p></div>';
+  }).join('')+
+  '</div><button class="speak-fab" id="fab" onclick="toggleSpeak()"></button>';
+}
 function boardsPage(){
  const bs=(window.DB&&DB.boards)||[];
  return listPage("البوردة",bs.length+" لوحة — كل منفذ ووظيفته والكود اللي بيطلع منه",
