@@ -946,8 +946,8 @@ DB.brands.push(
 
 </script>
 <script>
-/* خريطة الصوت: مفتاح الإدخال -> ملف الشرح بصوت ديشا. بتتولّد وقت البناء من مجلد audio/ */
-DB.audio = window.DB.audio || {};
+/* خريطة الصوت */
+DB.audio = {"basic:charge": "./a-basic-charge.ogg", "basic:cycle": "./a-basic-cycle.ogg", "basic:elec": "./a-basic-elec.ogg", "basic:plate": "./a-basic-plate.ogg", "basic:pt": "./a-basic-pt.ogg", "basic:refrigerants": "./a-basic-refrigerants.ogg", "basic:safety": "./a-basic-safety.ogg", "basic:tools": "./a-basic-tools.ogg", "basic:vacuum": "./a-basic-vacuum.ogg", "comp:accum": "./a-comp-accum.ogg", "comp:blade": "./a-comp-blade.ogg", "comp:cap": "./a-comp-cap.ogg", "comp:capillary": "./a-comp-capillary.ogg", "comp:comm": "./a-comp-comm.ogg", "comp:comp": "./a-comp-comp.ogg", "comp:cond": "./a-comp-cond.ogg", "comp:contactor": "./a-comp-contactor.ogg", "comp:crank": "./a-comp-crank.ogg", "comp:drain": "./a-comp-drain.ogg", "comp:eev": "./a-comp-eev.ogg", "comp:evap": "./a-comp-evap.ogg", "comp:fanm": "./a-comp-fanm.ogg", "comp:filterdrier": "./a-comp-filterdrier.ogg", "comp:hps": "./a-comp-hps.ogg", "comp:inv": "./a-comp-inv.ogg", "comp:lps": "./a-comp-lps.ogg", "comp:oilsep": "./a-comp-oilsep.ogg", "comp:overload": "./a-comp-overload.ogg", "comp:pcb": "./a-comp-pcb.ogg", "comp:psensor": "./a-comp-psensor.ogg", "comp:reactor": "./a-comp-reactor.ogg", "comp:sensor": "./a-comp-sensor.ogg", "comp:v4": "./a-comp-v4.ogg", "comp:valve": "./a-comp-valve.ogg", "fam:board": "./a-fam-board.ogg", "fam:comm": "./a-fam-comm.ogg", "fam:comp": "./a-fam-comp.ogg", "fam:drain": "./a-fam-drain.ogg", "fam:eev": "./a-fam-eev.ogg", "fam:fan": "./a-fam-fan.ogg", "fam:hp": "./a-fam-hp.ogg", "fam:inv": "./a-fam-inv.ogg", "fam:lp": "./a-fam-lp.ogg", "fam:misc": "./a-fam-misc.ogg", "fam:power": "./a-fam-power.ogg", "fam:refrigerant": "./a-fam-refrigerant.ogg", "fam:sensor": "./a-fam-sensor.ogg", "fam:setting": "./a-fam-setting.ogg", "fam:valve4": "./a-fam-valve4.ogg", "symptom:always": "./a-symptom-always.ogg", "symptom:freeze": "./a-symptom-freeze.ogg", "symptom:leak": "./a-symptom-leak.ogg", "symptom:nocool": "./a-symptom-nocool.ogg", "symptom:noise": "./a-symptom-noise.ogg", "symptom:oddcodes": "./a-symptom-oddcodes.ogg", "symptom:smell": "./a-symptom-smell.ogg", "symptom:trip": "./a-symptom-trip.ogg", "type:cassette": "./a-type-cassette.ogg", "type:chilled": "./a-type-chilled.ogg", "type:chiller": "./a-type-chiller.ogg", "type:ducted": "./a-type-ducted.ogg", "type:floor": "./a-type-floor.ogg", "type:package": "./a-type-package.ogg", "type:split": "./a-type-split.ogg", "type:vrv": "./a-type-vrv.ogg", "type:window": "./a-type-window.ogg"};
 
 </script>
 <script>
@@ -1251,6 +1251,7 @@ function currentKey(){
  if(p[0]==="symptom"&&p[1])return "symptom:"+p[1];
  if(p[0]==="fam"&&p[1])return "fam:"+p[1];
  if(p[0]==="code"&&p[1])return "code:"+p[1]+"|"+decodeURIComponent(p[2]||"");
+ if(p[0]==="tool"&&p[1])return "tool:"+p[1];
  return null;
 }
 function playEntry(k){
@@ -1267,8 +1268,9 @@ function playEntry(k){
 
 function toggleSpeak(){
  if(SPEAKING){stopSpeak();stopAudio();return}
- const k=currentKey(); if(k&&playEntry(k))return;
- speak($("#app").innerText||"");
+ const k=currentKey();
+ if(k&&window.DB&&DB.audio&&DB.audio[k]){playEntry(k);return}
+ tryEntry(k).then(function(ok){if(!ok)speak($("#app").innerText||"")});
 }
 
 
@@ -1310,6 +1312,60 @@ function listPage(title,sub,items,back){
  '<div class="list">'+items.join("")+'</div>';
 }
 function notFound(){return head("مش موجود","")+'<div class="detail">'+backBtn("#/")+'<p>الصفحة دي مش موجودة.</p></div>'}
+
+/* ===== صوت ديشا أونلاين: Gemini TTS بمفتاح المستخدم المحفوظ في المتصفح فقط ===== */
+const TTS_MODEL="gemini-3.8-flash-tts";
+const TTS_STYLE="صوت أنثوي مصري دافئ وهادئ، شرح مبسّط، إيقاع مريح وبطيء شوية، من غير مبالغة";
+function ttsKey(){try{return localStorage.getItem("disha_gemini_key")||""}catch(e){return ""}}
+function ttsSetKey(v){try{if(v)localStorage.setItem("disha_gemini_key",v);else localStorage.removeItem("disha_gemini_key");return true}catch(e){return false}}
+function entryText(k){
+ if(!k||!window.DB)return "";
+ const D=DB, deep=D.deep||{};
+ const d=deep[k]||{};
+ const cl=t=>String(t||"").replace(/\s+/g," ").trim();
+ const tail=(d.spot?" وإزاي تشوفها على الوحدة: "+d.spot:"")+(d.ex?" ومثال من الشغل: "+d.ex:"");
+ if(k.indexOf("type:")===0){const t=(D.types||[]).find(x=>"type:"+x.id===k);return t?cl("النوع ده اسمه "+t.n+". "+t.body.join(" ")+tail):""}
+ if(k.indexOf("comp:")===0){const c=(D.comps||[]).find(x=>"comp:"+x.id===k);return c?cl("القطعة دي اسمها "+c.n+". وظيفتها: "+c.fn+" وإزاي تختبرها: "+c.test+" وعلامات التلف: "+c.bad+tail):""}
+ if(k.indexOf("basic:")===0){const b=(D.basics||[]).find(x=>"basic:"+x.id===k);return b?cl(b.n+". "+b.body.join(" ")+tail):""}
+ if(k.indexOf("symptom:")===0){const s=(D.symptoms||[]).find(x=>"symptom:"+x.id===k);return s?cl("العطل ده "+s.n+". أشهر أسبابه: "+s.causes.join("، ")+". والخطوات: "+s.steps.join("، ")+tail):""}
+ if(k.indexOf("fam:")===0){const f=(D.fams||{})[k.slice(4)];return f?cl("عطل "+f.n+". "+f.why+" الخطوات: "+f.steps.join("، ")+(f.notes?" ملاحظة: "+f.notes:"")+tail):""}
+ if(k.indexOf("tool:")===0){const t=(D.tools||[]).find(x=>"tool:"+x.id===k);return t?cl("الأداة دي اسمها "+t.n+". "+t.what+" بتستخدمها "+t.when+" وإزاي تستخدمها صح: "+t.how):""}
+ if(k.indexOf("code:")===0){const p=k.slice(5).split("|"),b=(D.brands||[]).find(x=>x.id===p[0]);if(!b)return "";
+  const c=(b.codes||[]).find(x=>x[0]===p[1]);if(!c)return "";
+  const f=(D.fams||{})[c[2]]||{};
+  return cl("كود "+c[0]+" من "+b.n+". معناه: "+c[1]+"."+(f.n?" عيلة العطل: "+f.n+". الخطوات: "+(f.steps||[]).join("، "):"")+".");}
+ return "";
+}
+async function ttsCacheGet(k){try{const c=await caches.open("disha-tts");const r=await c.match("/tts/"+encodeURIComponent(k));return r?await r.blob():null}catch(e){return null}}
+async function ttsCachePut(k,b){try{const c=await caches.open("disha-tts");await c.put("/tts/"+encodeURIComponent(k),new Response(b,{headers:{"Content-Type":b.type||"audio/wav"}}))}catch(e){}}
+async function ttsGenerate(text){
+ const key=ttsKey(); if(!key)throw new Error("no-key");
+ const body={model:TTS_MODEL,
+  input:[{type:"user_input",content:[{type:"text",text:String(text).slice(0,4000),annotations:[{type:"speech_metadata",style:TTS_STYLE}]}]}],
+  response_format:{type:"audio"},
+  generation_config:{speech_config:[{voice:"Aoede"}]}};
+ const r=await fetch("https://generativelanguage.googleapis.com/v1beta/interactions",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify(body)});
+ if(!r.ok){let msg="HTTP "+r.status;try{const j=await r.json();msg=(j.error&&j.error.message)||msg}catch(e){}throw new Error(msg)}
+ const j=await r.json();
+ let data=null;
+ const walk=o=>{if(!o||typeof o!=="object")return;if(typeof o.data==="string"&&o.data.length>1000&&!data)data=o.data;if(Array.isArray(o))o.forEach(walk);else Object.keys(o).forEach(k=>walk(o[k]))};
+ walk(j.steps||j); if(!data)throw new Error("no-audio");
+ const bin=atob(data),arr=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
+ return new Blob([arr],{type:"audio/wav"});
+}
+function playBlob(b){stopAudio();const u=URL.createObjectURL(b);AU=new Audio(u);SPEAKING=true;updateFab();
+ AU.onended=function(){SPEAKING=false;AU=null;updateFab();try{URL.revokeObjectURL(u)}catch(e){}};
+ AU.onerror=function(){SPEAKING=false;AU=null;updateFab();speak($("#app").innerText||"")};
+ const p=AU.play();if(p&&p.catch)p.catch(function(){SPEAKING=false;updateFab();speak($("#app").innerText||"")});}
+async function tryEntry(k){
+ if(!k)return false;
+ const cb=await ttsCacheGet(k); if(cb){playBlob(cb);return true}
+ if(window.DB&&DB.audio&&DB.audio[k]){playBlob(null);return false}
+ if(!ttsKey())return false;
+ const txt=entryText(k); if(!txt)return false;
+ try{ SPEAKING=true; updateFab(); const b=await ttsGenerate(txt); await ttsCachePut(k,b); playBlob(b); return true }
+ catch(e){ SPEAKING=false; updateFab(); window.__ttsErr=String(e&&e.message||e); return false }
+}
 
 </script>
 <script>
@@ -1427,6 +1483,19 @@ function toolDetail(id){
  '<div class="box"><h3>إزاي تستخدمها صح</h3><p>'+esc(t.how)+'</p></div>'+
  '</div><button class="speak-fab" id="fab" onclick="toggleSpeak()"></button>';
 }
+function settingsPage(){
+ const has=!!ttsKey();
+ return head("الإعدادات والصوت","مفتاح Gemini وصوت ديشا")+'<div class="detail">'+backBtn("#/")+
+ '<div class="box"><h3>صوت ديشا</h3><p>لو حطيت مفتاح Gemini بتاعك هنا مرة واحدة، التطبيق يولّد شرح صوتي بصوت ديشا لأي إدخال لسه متسجلش، ويحفظه على جهازك عشان يشتغل بعد كده من غير نت. المفتاح بيتحفظ في متصفحك انت بس، ومش بيتبعت لأي حد غير جوجل، ومش موجود في الصفحة ولا في المستودع.</p></div>'+
+ '<div class="box"><h3>المفتاح</h3><p style="opacity:.8">'+(has?"محفوظ على الجهاز ✓":"مفيش مفتاح محفوظ — الشرح الصوتي بيشتغل من الملفات المسجلة أو صوت الجهاز.")+'</p>'+
+ '<input id="gkey" type="password" inputmode="text" placeholder="الصق المفتاح هنا" style="width:100%;padding:12px;border-radius:12px;border:1px solid #2b3d52;background:#0f2233;color:#fff;margin:8px 0">'+
+ '<div style="display:flex;gap:8px"><button class="chip" onclick="saveKey()">حفظ</button><button class="chip" onclick="clearKey()">مسح</button></div>'+
+ '<p id="kmsg" style="margin-top:8px;color:#f0a"></p></div>'+
+ '<div class="box"><h3>إزاي تجيب مفتاح</h3><p>من Google AI Studio، قسم API keys، اعمل مفتاح جديد وانسخه. الأفضل تحط عليه قيد الموقع (HTTP referrer) على yawmiyat-disha.github.io عشان لو حد شافه ميقدرش يستخدمه من مكان تاني.</p></div>'+
+ '</div><button class="speak-fab" id="fab" onclick="toggleSpeak()"></button>';
+}
+function saveKey(){const el=$("#gkey"),m=$("#kmsg");const v=(el&&el.value||"").trim();if(!v){m.textContent="اكتب المفتاح الأول";return}ttsSetKey(v);if(el)el.value="";m.textContent="اتحفظ على الجهاز ✓";route()}
+function clearKey(){ttsSetKey("");const m=$("#kmsg");if(m)m.textContent="اتمسح";route()}
 function modelsPage(){return listPage("أرقام الموديلات",DB.models.length+" دليل",DB.models.map(function(m){return card("#/model/"+m.id,m.n,m.ex||"")}),"#/")}
 function modelDetail(id){
  const m=DB.models.find(function(x){return x.id===id}); if(!m)return notFound();
@@ -1485,6 +1554,9 @@ function route(){
  else if(p[0]==="codes"){html=codesPage();nav="#/codes"}
  else if(p[0]==="code"){html=codeDetail(p[1],decodeURIComponent(p[2]||""))}
  else if(p[0]==="fam"){html=famDetail(p[1])}
+ else if(p[0]==="tools"){html=toolsPage();nav="#/tools"}
+ else if(p[0]==="tool"){html=toolDetail(p[1])}
+ else if(p[0]==="settings"){html=settingsPage();nav="#/"}
  else if(p[0]==="models"){html=modelsPage()}
  else if(p[0]==="model"){html=modelDetail(p[1])}
  else if(p[0]==="catalogs"){html=catalogsPage()}
