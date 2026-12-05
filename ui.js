@@ -56,6 +56,14 @@ function partFigure(m){
   (legend?'<ol style="font-size:13px;margin:8px 0 0;padding-right:18px;line-height:1.8">'+legend+'</ol>':'')+
   (m.cred?'<p style="font-size:11.5px;opacity:.6;margin:6px 0 0">'+esc(m.cred)+'</p>':'')+'</div>';
 }
+function secBox(s){
+ return '<div class="box"><h3>'+esc(s.h)+'</h3>'+((s.audio&&window.DB&&DB.audio&&DB.audio[s.audio])?audioBtn(s.audio,'اسمع القسم ده'):'')+((s.srcTag&&s.srcTag.t)?'<div style="margin:8px 0 10px;padding:7px 10px;border-radius:8px;font-size:12.5px;line-height:1.5;'+(s.srcTag.k==='M'?'background:rgba(60,190,120,.14);border:1px solid rgba(60,190,120,.45);color:#9fe8c0':s.srcTag.k==='F'?'background:rgba(240,150,40,.14);border:1px solid rgba(240,150,40,.45);color:#ffc98a':'background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.28);color:#d6d6d6')+'">'+s.srcTag.t+'</div>':'')+
+  ((s.p||[]).map(function(x){return '<p>'+x+'</p>'}).join(''))+
+  (s.ol?'<ol>'+s.ol.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ol>':'')+
+  (s.list?'<ul>'+s.list.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul>':'')+
+  (s.img?partFigure(s.img):'')+
+  (s.table?partTable(s.table):'')+((s.p2||[]).map(function(x){return '<p>'+x+'</p>'}).join(''))+'</div>';
+}
 function partDetail(id){
  const p=((window.DB&&DB.parts)||[]).filter(function(x){return x.id===id})[0];
  if(!p)return notFound();
@@ -65,14 +73,7 @@ function partDetail(id){
    (im.look?'<p style="font-size:13px;opacity:.85;margin:4px 0 0"><b>بص على إيه:</b> '+esc(im.look)+'</p>':'')+
    '<p style="font-size:11.5px;opacity:.6;margin:6px 0 0">'+esc(im.cred)+'</p></div>';
  }).join('');
- const secs=(p.secs||[]).map(function(s){
-  return '<div class="box"><h3>'+esc(s.h)+'</h3>'+((s.audio&&window.DB&&DB.audio&&DB.audio[s.audio])?audioBtn(s.audio,'اسمع القسم ده'):'')+((s.srcTag&&s.srcTag.t)?'<div style="margin:8px 0 10px;padding:7px 10px;border-radius:8px;font-size:12.5px;line-height:1.5;'+(s.srcTag.k==='M'?'background:rgba(60,190,120,.14);border:1px solid rgba(60,190,120,.45);color:#9fe8c0':s.srcTag.k==='F'?'background:rgba(240,150,40,.14);border:1px solid rgba(240,150,40,.45);color:#ffc98a':'background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.28);color:#d6d6d6')+'">'+s.srcTag.t+'</div>':'')+
-   ((s.p||[]).map(function(x){return '<p>'+x+'</p>'}).join(''))+
-   (s.ol?'<ol>'+s.ol.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ol>':'')+
-   (s.list?'<ul>'+s.list.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul>':'')+
-   (s.img?partFigure(s.img):'')+
-   (s.table?partTable(s.table):'')+((s.p2||[]).map(function(x){return '<p>'+x+'</p>'}).join(''))+'</div>';
- }).join('');
+ const secs=(p.secs||[]).map(secBox).join('');
  return head(p.name,p.name_en)+'<div class="detail">'+backBtn("#/comps")+
   '<h2>'+esc(p.name)+'</h2><div class="lead">'+esc(p.name_en)+' — '+esc(p.brand)+'</div>'+
   listenBtn('part:'+p.id)+'<p>'+esc(p.lead)+'</p>'+(p.legend||'')+
@@ -95,8 +96,11 @@ function compDetail(id){
 function basicsPage(){return listPage("أساسيات التبريد",DB.basics.length+" درس قصير",DB.basics.map(function(b){return card("#/basic/"+b.id,b.n,"")}),"#/")}
 function basicDetail(id){
  const b=DB.basics.find(function(x){return x.id===id}); if(!b)return notFound();
+ const secs=(b.secs||[]).map(secBox).join('');
  return head(b.n,"")+'<div class="detail">'+backBtn("#/basics")+'<h2>'+esc(b.n)+'</h2>'+
- b.body.map(function(p){return '<p>'+esc(p)+'</p>'}).join("")+
+ (b.lead?'<p>'+esc(b.lead)+'</p>':'')+
+ ((b.body||[]).map(function(p){return '<p>'+esc(p)+'</p>'}).join(""))+secs+
+ ((b.src&&b.src.length)?'<div class="src">'+b.src.map(esc).join('<br>')+'</div>':'')+
  '</div><button class="speak-fab" id="fab" onclick="toggleSpeak()"></button>';
 }
 function symptomsPage(){return listPage("الأعطال الشائعة",DB.symptoms.length+" عطل — السبب والخطوات",DB.symptoms.map(function(s){return card("#/symptom/"+s.id,s.n,s.causes.length+" سبب محتمل")}),"#/")}
