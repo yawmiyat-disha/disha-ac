@@ -1,8 +1,32 @@
-/* تعليق صوتي لصفحة الكونتاكتور — متوقف لحد ما ملفات الصوت تترفع فعلاً
-   (زر بيشاور على ملف مش موجود بيرجع يقرا الصفحة بصوت، وده مش مسموح) */
+/* 1) صوت صفحة الكومبريسور: الأقسام الأربعة اللي اتسجلت من جديد (من غير أسماء قنوات)
+   2) حارس الكونتاكتور: مفيش زرار صوت غير لما الملفات تبقى مرفوعة فعلاً */
 (function(){
 var DB=window.DB;if(!DB)return;
-var p=(DB.parts||[]).filter(function(x){return x.id==="contactor"})[0];
-if(!p)return;
-(p.secs||[]).forEach(function(s){ if(s.audio&&s.audio.indexOf("part:contactor:")===0)s.audio=null; });
+DB.audio=DB.audio||{};
+
+var MAP=[
+  ["قياس الملفات","09"],
+  ["حالتين","12"],
+  ["مقسوم تلاتة","13"],
+  ["اللي مش في المانيوال","13"],
+  ["المانيوالات اللي الصفحة","14"],
+  ["مصادر الصفحة","14"]
+];
+var p=(DB.parts||[]).filter(function(x){return x.id==="compressor"})[0];
+if(p){
+  (p.secs||[]).forEach(function(s){
+    if(!s.h)return;
+    for(var i=0;i<MAP.length;i++){
+      if(s.h.indexOf(MAP[i][0])>=0){
+        var k="part:compressor:"+MAP[i][1];
+        DB.audio[k]="./part-compressor-"+MAP[i][1]+".mp3?v=3";
+        s.audio=k;
+        break;
+      }
+    }
+  });
+}
+
+var c=(DB.parts||[]).filter(function(x){return x.id==="contactor"})[0];
+if(c)(c.secs||[]).forEach(function(s){ if(s.audio&&s.audio.indexOf("part:contactor:")===0)s.audio=null; });
 })();
