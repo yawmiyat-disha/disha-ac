@@ -21,7 +21,7 @@ DB.basics.push({
    srcTag:{k:"M",t:"<b>من المانيوال</b> — " + M + " صفحة 13: «Additional refrigerant to be charged=R (kg). R should be rounded off in units of 0.1 kg»."}},
 
   {h:"المعادلة كاملة",
-   p:["R = [(X1 × ٠.٣٧) + (X2 × ٠.٢٦) + (X3 × ٠.١٨) + (X4 × ٠.١٢) + (X5 × ٠.٠٥٩) + (X6 × ٠.٠٢٢)] + A",
+   p:["<span dir=\"ltr\" style=\"display:block;direction:ltr;unicode-bidi:isolate;text-align:left;font-family:monospace;font-size:15px;line-height:1.9\">R = [(X1 × ٠.٣٧) + (X2 × ٠.٢٦) + (X3 × ٠.١٨) + (X4 × ٠.١٢) + (X5 × ٠.٠٥٩) + (X6 × ٠.٠٢٢)] + A</span>",
       "و X1 لحد X6 هي الأطوال الكلية بالمتر لماسورة السائل لكل قطر:",
       "X1 = طول مواسير السائل قطر ٢٢.٢ مم، X2 = ١٩.١ مم، X3 = ١٥.٩ مم، X4 = ١٢.٧ مم، X5 = ٩.٥ مم، X6 = ٦.٤ مم.",
       "المعاملات دي للمواسير بالبوصة (inch piping). ولو المواسير عندك متريّة (metric)، المانيوال بيدي جدول تاني للمعاملات، وبتحلّها مكان المعاملات اللي فوق."],
