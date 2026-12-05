@@ -1,5 +1,13 @@
-const P="disha-ac-", C=P+"v6";
-self.addEventListener("install",e=>{self.skipWaiting()});
+const P="disha-ac-", C=P+"v7";
+const PRE=["./","./index.html","./manifest.json","./app.js","./ui.js",
+ "./data1.js","./data2.js","./data3.js","./data4.js","./data5.js","./data6.js","./data7.js","./data8.js",
+ "./data9.js","./data10.js","./data11.js","./data12.js","./data13.js","./data14.js","./data15.js",
+ "./cat/daikin.js","./cat/lg.js","./cat/samsung.js","./cat/carrier.js","./cat/gree.js",
+ "./icon-192.png","./icon-512.png","./apple-touch-icon.png"];
+self.addEventListener("install",e=>{
+ self.skipWaiting();
+ e.waitUntil(caches.open(C).then(c=>Promise.all(PRE.map(u=>fetch(u,{cache:"no-store"}).then(r=>{if(r&&r.ok)return c.put(u,r)}).catch(()=>{})))));
+});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.indexOf(P)===0&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",e=>{
  const req=e.request;
@@ -10,5 +18,5 @@ self.addEventListener("fetch",e=>{
    e.respondWith(fetch(req,{cache:"no-store"}).then(res=>{if(res&&res.ok){const cl=res.clone();caches.open(C).then(c=>c.put("./index.html",cl)).catch(()=>{})}return res}).catch(()=>caches.open(C).then(c=>c.match("./index.html")).then(r=>r||caches.open(C).then(c2=>c2.match("./")))));
    return;
  }
- e.respondWith(caches.open(C).then(c=>c.match(req).then(r=>r||fetch(req).then(res=>{if(res&&res.ok&&res.status===200){const cl=res.clone();c.put(req,cl).catch(()=>{})}return res}))));
+ e.respondWith(caches.open(C).then(c=>c.match(req,{ignoreSearch:true}).then(r=>r||fetch(req).then(res=>{if(res&&res.ok&&res.status===200){const cl=res.clone();c.put(req,cl).catch(()=>{})}return res}))));
 });

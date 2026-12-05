@@ -13,7 +13,7 @@ function home(){
 '<button class="tile" onclick="go(\'#/glossary\')">'+ico('tag',24)+'<span class="tt">قاموس الأسماء</span><span class="ct">عربي وإنجليزي وأسماء السوق</span></button>'+
  '<button class="tile" onclick="go(\'#/tools\')">'+ico('wrench',24)+'<span class="tt">العدد والأدوات</span><span class="ct">'+DB.tools.length+' أداة وطريقة استخدامها</span></button>'+
  '<button class="tile" onclick="go(\'#/models\')">'+ico('tag',24)+'<span class="tt">أرقام الموديلات</span><span class="ct">اقرا اسم الموديل</span></button>'+
- '<button class="tile wide" onclick="go(\'#/catalogs\')">'+ico('lib',24)+'<span class="tt">الكتالوجات والمراجع الرسمية</span><span class="ct">'+DB.catalogs.length+' ملف و'+DB.sources.length+' مصدر</span></button>'+
+ '<button class="tile wide" onclick="go(\'#/catalogs\')">'+ico('lib',24)+'<span class="tt">الكتالوجات المترجمة</span><span class="ct">'+((window.DB.catIndex||[]).length)+' كتالوج مترجم · يفتح بدون نت</span></button>'+
  '</div><div class="hint">الأكواد كلها من أدلة خدمة الشركات نفسها. لو الكود مش موجود، ابعت صورة الشاشة وأنا أضيفه.</div>';
 }
 function typesPage(){return listPage("أنواع التكييف",DB.types.length+" نوع",DB.types.map(function(t){return card("#/type/"+t.id,t.icon+" "+t.n,t.en+" · "+t.parts.length+" مكوّن")}),"#/")}
@@ -88,7 +88,7 @@ function codeDetail(bid,code){
  '<div class="box"><h3>خطوات الفحص بالترتيب</h3><ol>'+f.steps.map(function(x){return '<li>'+esc(x)+'</li>'}).join("")+'</ol></div>'+
  (f.notes?'<div class="box"><h3>ملاحظة مهمة</h3><p>'+esc(f.notes)+'</p></div>':'')+
  '<div class="btnrow"><button class="btn" onclick="go(\'#/fam/'+c[2]+'\')">أكواد نفس العائلة</button></div>'+
- '<div class="src">المصدر: '+esc(b.src)+' — <a href="'+esc(b.url)+'" target="_blank" rel="noopener">الملف الرسمي</a></div>'+
+ '<div class="src">المصدر: '+esc(b.src)+'</div>'+
  '</div><button class="speak-fab" id="fab" onclick="toggleSpeak()"></button>';
 }
 function famDetail(k){
@@ -158,14 +158,6 @@ function modelDetail(id){
  m.body.map(function(p){return '<p>'+esc(p)+'</p>'}).join("")+
  (m.ex?'<div class="box"><h3>مثال</h3><p>'+esc(m.ex)+'</p></div>':'')+
  '</div><button class="speak-fab" id="fab" onclick="toggleSpeak()"></button>';
-}
-function catalogsPage(){
- const rows=DB.catalogs.map(function(c){return '<a class="card" href="'+esc(c.u)+'" target="_blank" rel="noopener"><div style="flex:1"><div class="t">'+esc(c.n)+' <span class="pill">'+esc(c.b)+'</span></div><div class="s">'+esc(c.note)+' · '+esc(c.t)+'</div></div><div style="color:var(--dim)">↗</div></a>'});
- const src=DB.sources.map(function(s){return '<a class="card" href="'+esc(s.u)+'" target="_blank" rel="noopener"><div style="flex:1"><div class="t">'+esc(s.n)+'</div><div class="s">'+esc(s.d)+'</div></div><div style="color:var(--dim)">↗</div></a>'});
- return head("الكتالوجات والمصادر","روابط رسمية من الشركات")+'<div class="detail" style="padding-bottom:0">'+backBtn("#/")+'</div>'+
- '<div class="hint">كل الأكواد اللي في التطبيق اتاخدت من الملفات دي. لو رابط مش بيفتح، افتحه من متصفح تاني.</div>'+
- '<div class="list">'+rows.join("")+'</div>'+
- '<div class="hint">مصادر الأكواد</div><div class="list">'+src.join("")+'</div>';
 }
 function searchPage(){
  return head("بحث","كل حاجة في مكان واحد")+
@@ -298,15 +290,19 @@ function catDetail(id){
 }
 
 function catalogsPage(){
- const tr=(window.DB.catIndex||[]).map(function(c){
+ const idx=(window.DB.catIndex||[]);
+ const tr=idx.map(function(c){
   return '<a class="card" href="#/cat/'+esc(c.id)+'"><div style="flex:1"><div class="t">'+esc(c.n)+' <span class="pill">مترجم</span></div><div class="s">'+esc(c.en)+' · '+esc(c.d)+'</div></div><div style="color:var(--dim)">‹</div></a>';
  });
- const rows=DB.catalogs.map(function(c){return '<a class="card" href="'+esc(c.u)+'" target="_blank" rel="noopener"><div style="flex:1"><div class="t">'+esc(c.n)+' <span class="pill">'+esc(c.b)+'</span></div><div class="s">'+esc(c.note)+' · '+esc(c.t)+'</div></div><div style="color:var(--dim)">↗</div></a>'});
- const src=DB.sources.map(function(s){return '<a class="card" href="'+esc(s.u)+'" target="_blank" rel="noopener"><div style="flex:1"><div class="t">'+esc(s.n)+'</div><div class="s">'+esc(s.d)+'</div></div><div style="color:var(--dim)">↗</div></a>'});
- return head('الكتالوجات والمصادر','كتالوجات مترجمة عربي وجنبه الإنجليزي + روابط رسمية')+'<div class="detail" style="padding-bottom:0">'+backBtn('#/')+'</div>'+
- (tr.length?'<div class="hint">كتالوجات مترجمة — كل رقم جنبه الإنجليزي</div><div class="list">'+tr.join('')+'</div>':'')+
- '<div class="hint">ملفات الشركات الأصلية</div><div class="list">'+rows.join('')+'</div>'+
- '<div class="hint">مصادر الأكواد</div><div class="list">'+src.join('')+'</div>';
+ const done={}; idx.forEach(function(c){done[c.id]=1});
+ const pend=[['toshiba','توشيبا','Toshiba'],['mitsubishi','ميتسوبيشي','Mitsubishi Electric'],['midea','ميديا','Midea'],['panasonic','باناسونيك','Panasonic'],['fujitsu','فوجيتسو','Fujitsu'],['hisense','هايسنس','Hisense'],['haier','هاير','Haier'],['york','يورك / ترين','York / Trane']]
+  .filter(function(b){return !done[b[0]]})
+  .map(function(b){return '<div class="card" style="cursor:default;opacity:.6"><div style="flex:1"><div class="t">'+esc(b[1])+' <span class="pill">قيد الإضافة</span></div><div class="s">'+esc(b[2])+' · لسه مش جوه التطبيق</div></div></div>'});
+ const src=(DB.sources||[]).map(function(s){return '<div class="card" style="cursor:default"><div style="flex:1"><div class="t">'+esc(s.n)+'</div><div class="s">'+esc(s.d)+'</div></div></div>'});
+ return head('الكتالوجات المترجمة','كل الكتالوجات جوه التطبيق — عربي وجنبه الإنجليزي، وتفتح بدون نت')+'<div class="detail" style="padding-bottom:0">'+backBtn('#/')+'</div>'+
+ (tr.length?'<div class="hint">مترجمة — كل رقم جنبه الإنجليزي</div><div class="list">'+tr.join('')+'</div>':'<div class="empty">لسه مفيش كتالوج جوه التطبيق.</div>')+
+ (pend.length?'<div class="hint">باقي الماركات (بتتضاف تباعًا)</div><div class="list">'+pend.join('')+'</div>':'')+
+ (src.length?'<div class="hint">مصادر الأكواد — أسماء الملفات الأصلية</div><div class="list">'+src.join('')+'</div>':'');
 }
 
 function mdataRows(c){
