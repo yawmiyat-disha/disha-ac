@@ -27,11 +27,49 @@ function typeDetail(id){
  '<div class="box"><h3>الصيانة الدورية</h3><ul>'+t.maint.map(function(x){return '<li>'+esc(x)+'</li>'}).join("")+'</ul></div>'+
  '</div><button class="speak-fab" id="fab" onclick="toggleSpeak()"></button>';
 }
-function compsPage(){return listPage("المكونات",DB.comps.length+" قطعة — وظيفتها وإزاي تختبرها",DB.comps.map(function(c){return card("#/comp/"+c.id,c.n,c.en)}),"#/")}
+function listenBtn(k,label){
+ if(!(window.DB&&DB.audio&&DB.audio[k]))return '';
+ return '<div class="btnrow"><button class="btn" onclick="playEntry(\''+k+'\')">'+(label||'▶ اسمع الشرح')+'</button></div>';
+}
+function compsPage(){
+ const ps=(window.DB&&DB.parts)||[];
+ const pid={}; ps.forEach(function(p){pid[p.id]=1});
+ const rest=DB.comps.filter(function(c){return !pid[c.id]});
+ const pcard=ps.map(function(p){
+  return '<a class="card" href="#/part/'+p.id+'"><img src="'+p.imgs[0].f+'" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:10px;flex:0 0 auto">'+
+   '<div style="flex:1"><div class="t">'+esc(p.name)+'</div><div class="s">'+esc(p.name_en)+' — '+esc(p.lead)+'</div></div><div style="color:var(--dim)">›</div></a>';
+ });
+ return listPage("المكونات",(ps.length?ps.length+" قطعة بالصور من الميدان · ":"")+rest.length+" قطعة — وظيفتها وإزاي تختبرها",pcard.concat(rest.map(function(c){return card("#/comp/"+c.id,c.n,c.en)})),"#/");
+}
+function partDetail(id){
+ const p=((window.DB&&DB.parts)||[]).filter(function(x){return x.id===id})[0];
+ if(!p)return notFound();
+ const imgs=p.imgs.map(function(im){
+  return '<div class="box"><img src="'+im.f+'" alt="'+esc(p.name)+'" style="width:100%;border-radius:10px;display:block">'+
+   '<p style="font-size:13.5px;margin:8px 0 0">'+esc(im.cap)+'</p>'+
+   (im.look?'<p style="font-size:13px;opacity:.85;margin:4px 0 0"><b>بص على إيه:</b> '+esc(im.look)+'</p>':'')+
+   '<p style="font-size:11.5px;opacity:.6;margin:6px 0 0">'+esc(im.cred)+'</p></div>';
+ }).join('');
+ const secs=(p.secs||[]).map(function(s){
+  return '<div class="box"><h3>'+esc(s.h)+'</h3>'+
+   ((s.p||[]).map(function(x){return '<p>'+x+'</p>'}).join(''))+
+   (s.ol?'<ol>'+s.ol.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ol>':'')+
+   (s.list?'<ul>'+s.list.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul>':'')+'</div>';
+ }).join('');
+ return head(p.name,p.name_en)+'<div class="detail">'+backBtn("#/comps")+
+  '<h2>'+esc(p.name)+'</h2><div class="lead">'+esc(p.name_en)+' — '+esc(p.brand)+'</div>'+
+  listenBtn('part:'+p.id)+'<p>'+esc(p.lead)+'</p>'+
+  ((p.names&&p.names.length)?'<div class="box"><h3>أسماء تانية</h3><div style="display:flex;flex-wrap:wrap;gap:6px">'+p.names.map(function(n){return '<span class="chip">'+esc(n)+'</span>'}).join('')+'</div></div>':'')+
+  imgs+secs+
+  '<div class="src">'+(p.src||[]).map(esc).join('<br>')+'</div>'+
+  '</div><button class="speak-fab" id="fab" onclick="toggleSpeak()"></button>';
+}
 function compDetail(id){
  const c=DB.comps.find(function(x){return x.id===id}); if(!c)return notFound();
+ const part=((window.DB&&DB.parts)||[]).filter(function(x){return x.id===c.id})[0];
  return head(c.n,c.en)+'<div class="detail">'+backBtn("#/comps")+
  '<h2>'+esc(c.n)+'</h2><div class="lead">'+esc(c.en)+'</div>'+
+ (part?'<div class="btnrow"><button class="btn" onclick="go(\'#/part/'+part.id+'\')">▶ الصفحة الكاملة بالصور والاختبار</button></div>':'')+
  '<div class="box"><h3>وظيفته</h3><p>'+esc(c.fn)+'</p></div>'+
  '<div class="box"><h3>إزاي تختبره</h3><p>'+esc(c.test)+'</p></div>'+
  '<div class="box"><h3>علامات التلف</h3><p>'+esc(c.bad)+'</p></div>'+
@@ -195,6 +233,7 @@ function route(){
  else if(p[0]==="type"){html=typeDetail(p[1])}
  else if(p[0]==="comps"){html=compsPage()}
  else if(p[0]==="comp"){html=compDetail(p[1])}
+ else if(p[0]==="part"){html=partDetail(p[1])}
  else if(p[0]==="basics"){html=basicsPage()}
  else if(p[0]==="basic"){html=basicDetail(p[1])}
  else if(p[0]==="symptoms"){html=symptomsPage();nav="#/symptoms"}
@@ -334,14 +373,21 @@ function boardDetail(id){
  }).join('');
  return head(b.name,b.name_en)+'<div class="detail">'+backBtn("#/boards")+
   '<h2>'+esc(b.name)+'</h2><div class="lead">'+esc(b.brand)+' — '+esc(b.name_en)+'</div>'+
+  listenBtn('board:'+b.id,'▶ اسمع شرح اللوحة')+
   '<div class="box"><h3>اللوحة دي إيه وفين مكانها</h3><p>'+esc(b.what)+'</p></div>'+
   '<div class="box"><h3>مكوناتها الرئيسية</h3><div style="display:flex;flex-wrap:wrap;gap:6px">'+b.blocks.map(function(x){return '<span class="chip">'+esc(x)+'</span>'}).join('')+'</div>'+
    '<p style="font-size:12.5px;opacity:.7;margin-top:8px">ده ترتيب الكتل على اللوحة: التغذية والفلتر، ثم الإنفرتر، ثم الاتصال، ثم مداخل الحساسات، ثم مخارج الريلاي، وفي النص المعالج.</p></div>'+
-  '<div class="box"><h3>صورة اللوحة</h3><img src="'+b.img+'" alt="'+esc(b.name)+'" style="width:100%;border-radius:10px;display:block">'+
+  (b.img?'<div class="box"><h3>صورة اللوحة</h3><img src="'+b.img+'" alt="'+esc(b.name)+'" style="width:100%;border-radius:10px;display:block">'+
    '<p style="font-size:12.5px;opacity:.85;margin-top:8px">في الصورة اللوحة نفسها من المانوال: الصورة الحقيقية فوق والرسم المرقّم تحت. الأرقام على الرسم هي نفس أرقام المنافذ في الجدول اللي تحت، فتقدر تلاقي المنفذ على اللوحة.</p>'+
-   '<p style="font-size:12px;opacity:.6;direction:ltr;text-align:left;margin-top:4px">'+esc(b.src)+'</p></div>'+
+   '<p style="font-size:12px;opacity:.6;direction:ltr;text-align:left;margin-top:4px">'+esc(b.src)+'</p></div>':
+   '<div class="box"><h3>صورة اللوحة</h3><p style="font-size:12.5px;opacity:.8">مفيش صورة للوحة دي من المانوال — ومسيبناش مكانها بصورة من بره.</p><p style="font-size:12px;opacity:.6;direction:ltr;text-align:left;margin-top:4px">'+esc(b.src)+'</p></div>')+
   '<div class="box"><h3>المنافذ واحد واحد</h3><p style="font-size:12.5px;opacity:.75">الاسم المطبوع على اللوحة أول كل منفذ، وتحته وظيفته، وبعدها اللي يحصل لو فاصل، والكود لو المانوال ذكره.</p>'+conns+'</div>'+
   '<div class="box"><h3>جدول الأعطال</h3><p style="font-size:12.5px;opacity:.75">منفذ أو مكوّن ← الأعراض ← الكود. الكود مكتوب بس لو المانوال قاله.</p>'+faults+'</div>'+
+  ((b.extra||[]).map(function(s){
+   return '<div class="box"><h3>'+esc(s.h)+'</h3>'+
+    ((s.p||[]).map(function(x){return '<p>'+x+'</p>'}).join(''))+
+    (s.list?'<ul>'+s.list.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul>':'')+'</div>';
+  }).join(''))+
   '<div class="box"><h3>المشتبه بهم في الشغل</h3><ul>'+
    '<li><b>مكثفات منتفخة:</b> بص على قمة العلبة. المنتفخ أو اللي عليه أثر سايل يتغير، وبعد الفك قيس السعة بالملتيميتر على وضع الميكروفراد، والقراية لازم تكون قريبة من المكتوب على العلبة.</li>'+
    '<li><b>ريلاي محروق:</b> ريحة حرام ولسان أسود على الأطراف. قيس الكويل بالأوم، والكونتاكتات على وضع البزر وهي مفصولة الكهربا.</li>'+

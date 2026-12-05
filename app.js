@@ -65,6 +65,7 @@ function currentKey(){
  if(p[0]==="code"&&p[1])return "code:"+p[1]+"|"+decodeURIComponent(p[2]||"");
  if(p[0]==="tool"&&p[1])return "tool:"+p[1];
  if(p[0]==="board"&&p[1])return "board:"+p[1];
+ if(p[0]==="part"&&p[1])return "part:"+p[1];
  return null;
 }
 function playEntry(k){
