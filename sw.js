@@ -2,7 +2,7 @@ const P="disha-ac-", C=P+"v7";
 const PRE=["./","./index.html","./manifest.json","./app.js","./ui.js",
  "./data1.js","./data2.js","./data3.js","./data4.js","./data5.js","./data6.js","./data7.js","./data8.js",
  "./data9.js","./data10.js","./data11.js","./data12.js","./data13.js","./data14.js","./data15.js",
- "./cat/daikin.js","./cat/lg.js","./cat/samsung.js","./cat/carrier.js","./cat/gree.js",
+ "./cat/daikin.js","./cat/lg.js","./cat/samsung.js","./cat/carrier.js","./cat/gree.js","./cat/midea.js",
  "./icon-192.png","./icon-512.png","./apple-touch-icon.png"];
 self.addEventListener("install",e=>{
  self.skipWaiting();
