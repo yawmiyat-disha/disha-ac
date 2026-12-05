@@ -66,7 +66,7 @@ function partDetail(id){
    '<p style="font-size:11.5px;opacity:.6;margin:6px 0 0">'+esc(im.cred)+'</p></div>';
  }).join('');
  const secs=(p.secs||[]).map(function(s){
-  return '<div class="box"><h3>'+esc(s.h)+'</h3>'+((s.audio&&window.DB&&DB.audio&&DB.audio[s.audio])?audioBtn(s.audio,'اسمع القسم ده'):'')+
+  return '<div class="box"><h3>'+esc(s.h)+'</h3>'+((s.audio&&window.DB&&DB.audio&&DB.audio[s.audio])?audioBtn(s.audio,'اسمع القسم ده'):'')+((s.srcTag&&s.srcTag.t)?'<div style="margin:8px 0 10px;padding:7px 10px;border-radius:8px;font-size:12.5px;line-height:1.5;'+(s.srcTag.k==='M'?'background:rgba(60,190,120,.14);border:1px solid rgba(60,190,120,.45);color:#9fe8c0':s.srcTag.k==='F'?'background:rgba(240,150,40,.14);border:1px solid rgba(240,150,40,.45);color:#ffc98a':'background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.28);color:#d6d6d6')+'">'+s.srcTag.t+'</div>':'')+
    ((s.p||[]).map(function(x){return '<p>'+x+'</p>'}).join(''))+
    (s.ol?'<ol>'+s.ol.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ol>':'')+
    (s.list?'<ul>'+s.list.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul>':'')+
@@ -75,7 +75,7 @@ function partDetail(id){
  }).join('');
  return head(p.name,p.name_en)+'<div class="detail">'+backBtn("#/comps")+
   '<h2>'+esc(p.name)+'</h2><div class="lead">'+esc(p.name_en)+' — '+esc(p.brand)+'</div>'+
-  listenBtn('part:'+p.id)+'<p>'+esc(p.lead)+'</p>'+
+  listenBtn('part:'+p.id)+'<p>'+esc(p.lead)+'</p>'+(p.legend||'')+
   ((p.names&&p.names.length)?'<div class="box"><h3>أسماء تانية</h3>'+((p.namesAudio&&window.DB&&DB.audio&&DB.audio[p.namesAudio])?audioBtn(p.namesAudio,'اسمع القسم ده'):'')+'<div style="display:flex;flex-wrap:wrap;gap:6px">'+p.names.map(function(n){return '<span class="chip">'+esc(n)+'</span>'}).join('')+'</div></div>':'')+
   imgs+secs+
   '<div class="src">'+(p.src||[]).map(esc).join('<br>')+'</div>'+
