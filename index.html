@@ -1014,6 +1014,45 @@ DB.names = {
 
 </script>
 <script>
+var DB = window.DB = window.DB || {};
+DB.names = DB.names || {};
+Object.assign(DB.names, {
+"basic:cycle":{en:"Refrigeration cycle",m:["دورة التبريد","دورة الانضغاط"],s:["دورة الفريون","دورة التبريد ببساطة"]},
+"basic:pt":{en:"Pressure–temperature relationship (PT chart)",m:["علاقة الضغط بالحرارة","جدول PT"],s:["الضغط والحرارة","قراية الجدول"]},
+"basic:charge":{en:"Charging and evacuation",m:["شحن الفريون والتخلية"],s:["شحن وتفريغ","تخلية وشحن"]},
+"basic:refrigerants":{en:"Refrigerant types",m:["أنواع غازات التبريد","وسائط التبريد"],s:["أنواع الفريون","الغاز"]},
+"basic:vacuum":{en:"Vacuum and leak testing",m:["التخلية واختبار التسريب"],s:["تخلية","سحب الهوا"]},
+"basic:elec":{en:"Power supply and inverter",m:["التغذية الكهربائية والإنفرتر"],s:["الكهربا والإنفرتر"]},
+"basic:safety":{en:"Site safety",m:["سلامة العمل","الأمان في الموقع"],s:["أمان الشغل","السلامة"]},
+"basic:plate":{en:"Nameplate (rating plate)",m:["لوحة البيانات","لوحة الاسم"],s:["البلاطة","لوحة الاسم"]},
+"basic:tools":{en:"Technician tool kit",m:["أدوات الفني","حقيبة العدد"],s:["العدة","شنطة العدة"]},
+"symptom:nocool":{en:"No cooling or weak cooling",m:["عدم التبريد","ضعف التبريد"],s:["مش ببرد","تبريد ضعيف"]},
+"symptom:leak":{en:"Water dripping from the indoor unit",m:["تسريب مياه من الوحدة الداخلية","تكثيف وتنقيط"],s:["بينقط ميه","تنقيط"]},
+"symptom:noise":{en:"Abnormal noise and vibration",m:["ضوضاء واهتزاز غير طبيعي"],s:["صوت عالي","بيزن"]},
+"symptom:trip":{en:"Breaker tripping / power cut-off",m:["فصل القاطع الكهربائي","فصل التغذية"],s:["الديفيل بيضرب","الكهربا بتفصل"]},
+"symptom:freeze":{en:"Evaporator icing (freeze-up)",m:["تجميد المبخر","تكوّن ثلج على الكويل"],s:["الكويل بيتلج","تجميد"]},
+"symptom:smell":{en:"Odour and mould in the unit",m:["روائح كريهة","عفن الفلتر والمبخر"],s:["ريحة وحشة","ريحة عفن"]},
+"symptom:always":{en:"Outdoor unit runs continuously",m:["الوحدة الخارجية لا تتوقف","تشغيل مستمر"],s:["شغالة على طول","مش بتفصل"]},
+"symptom:oddcodes":{en:"Fault code displayed on the panel",m:["رمز عطل على الشاشة","كود خطأ"],s:["كود عطل","إشارة غلط على الشاشة"]},
+"fam:hp":{en:"High-pressure protection",m:["حماية الضغط العالي","ضغط الطرد عالي"],s:["ضغط عالي"]},
+"fam:lp":{en:"Low pressure / low charge",m:["ضغط السحب واطي","نقص الشحن"],s:["ضغط واطي","نقص فريون"]},
+"fam:comm":{en:"Communication error",m:["خطأ في التواصل بين الوحدات"],s:["خطأ تواصل","البوردات مش بتتكلم"]},
+"fam:sensor":{en:"Thermistor (sensor) fault",m:["عطل حساس الحرارة","ثيرميستور"],s:["حساس بايظ"]},
+"fam:fan":{en:"Fan motor fault",m:["عطل المروحة","موتور المروحة"],s:["المروحة","مروحة بايظة"]},
+"fam:comp":{en:"Compressor fault",m:["عطل الكمبروسر"],s:["الكمبروسر","الموتور الكبير"]},
+"fam:inv":{en:"Inverter / IPM fault",m:["عطل الإنفرتر","موديول القدرة IPM"],s:["بوردة الإنفرتر","الـ IPM"]},
+"fam:power":{en:"Power supply / phase fault",m:["عطل التغذية الكهربائية","نقص فاز أو عكس فاز"],s:["مشكلة كهربا","فاز ناقص"]},
+"fam:drain":{en:"Drain and water fault",m:["عطل التصريف","مضخة التصريف"],s:["تصريف","الميه مش طالعة"]},
+"fam:eev":{en:"Electronic expansion valve fault",m:["عطل صمام التمدد الإلكتروني EEV"],s:["صمام التمدد","EEV"]},
+"fam:valve4":{en:"Four-way reversing valve fault",m:["عطل فالف 4 اتجاه","فالف العكس"],s:["فالف 4 اتجاه","فالف التسخين"]},
+"fam:setting":{en:"Configuration and addressing fault",m:["خطأ في الإعدادات والعنونة"],s:["عنونة","إعدادات"]},
+"fam:board":{en:"Control board / EEPROM fault",m:["عطل بوردة التحكم","ذاكرة EEPROM"],s:["البوردة","EEPROM"]},
+"fam:refrigerant":{en:"Refrigerant charge or leak fault",m:["عطل الشحن أو التسريب"],s:["شحن فريون","تسريب"]},
+"fam:misc":{en:"Other fault",m:["أعطال أخرى"],s:["أخرى"]}
+});
+
+</script>
+<script>
 /* العدد والأدوات: كل أداة، وظيفتها، إمتى تستخدمها، وإزاي تستخدمها صح */
 DB.tools = [
 {id:"manifold", n:"المانيفولد (طقم الجيجات)", en:"Manifold gauge set",
@@ -1443,7 +1482,8 @@ function home(){
  '<button class="tile" onclick="go(\'#/types\')">'+ico('snow',24)+'<span class="tt">أنواع التكييف</span><span class="ct">'+DB.types.length+' نوع بالشرح</span></button>'+
  '<button class="tile" onclick="go(\'#/comps\')">'+ico('gear',24)+'<span class="tt">المكونات</span><span class="ct">'+DB.comps.length+' قطعة ووظيفتها</span></button>'+
  '<button class="tile" onclick="go(\'#/basics\')">'+ico('book',24)+'<span class="tt">أساسيات التبريد</span><span class="ct">'+DB.basics.length+' درس قصير</span></button>'+
-'<button class="tile" onclick="go(\'#/tools\')">'+ico('wrench',24)+'<span class="tt">العدد والأدوات</span><span class="ct">'+DB.tools.length+' أداة وطريقة استخدامها</span></button>'+
+'<button class="tile" onclick="go(\'#/glossary\')">'+ico('tag',24)+'<span class="tt">قاموس الأسماء</span><span class="ct">عربي وإنجليزي وأسماء السوق</span></button>'+
+ '<button class="tile" onclick="go(\'#/tools\')">'+ico('wrench',24)+'<span class="tt">العدد والأدوات</span><span class="ct">'+DB.tools.length+' أداة وطريقة استخدامها</span></button>'+
  '<button class="tile" onclick="go(\'#/models\')">'+ico('tag',24)+'<span class="tt">أرقام الموديلات</span><span class="ct">اقرا اسم الموديل</span></button>'+
  '<button class="tile wide" onclick="go(\'#/catalogs\')">'+ico('lib',24)+'<span class="tt">الكتالوجات والمراجع الرسمية</span><span class="ct">'+DB.catalogs.length+' ملف و'+DB.sources.length+' مصدر</span></button>'+
  '</div><div class="hint">الأكواد كلها من أدلة خدمة الشركات نفسها. لو الكود مش موجود، ابعت صورة الشاشة وأنا أضيفه.</div>';
@@ -1546,6 +1586,30 @@ function toolDetail(id){
  '<div class="box"><h3>إزاي تستخدمها صح</h3><p>'+esc(t.how)+'</p></div>'+
  '</div><button class="speak-fab" id="fab" onclick="toggleSpeak()"></button>';
 }
+function namesPage(){
+ const groups=[{t:"أنواع التكييف",k:"type",b:"#/type/"},{t:"المكونات",k:"comp",b:"#/comp/"},{t:"العدد والأدوات",k:"tool",b:"#/tool/"},{t:"أساسيات التبريد",k:"basic",b:"#/basic/"},{t:"الأعطال الشائعة",k:"symptom",b:"#/symptom/"},{t:"عائلات الأكواد",k:"fam",b:"#/fam/"}];
+ let rows="";
+ groups.forEach(function(g){
+  const ks=Object.keys(DB.names||{}).filter(function(k){return k.split(":")[0]===g.k});
+  if(!ks.length)return;
+  rows+='<h3 style="margin:18px 0 8px;color:var(--acc,#e0a04a)">'+g.t+' ('+ks.length+')</h3>';
+  ks.forEach(function(k){
+   const nm=DB.names[k],id=k.split(":")[1];
+   const q=(nm.en+" "+(nm.m||[]).join(" ")+" "+(nm.s||[]).join(" ")+" "+id).toLowerCase();
+   rows+='<a class="grow" href="'+g.b+id+'" data-s="'+esc(q)+'" style="display:block;text-decoration:none;color:inherit;border:1px solid rgba(255,255,255,.09);border-radius:12px;padding:10px 12px;margin:6px 0">'+
+    '<div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline"><b>'+esc((nm.m&&nm.m[0])||id)+'</b><span style="direction:ltr;opacity:.85;font-size:13px">'+esc(nm.en)+'</span></div>'+
+    ((nm.m&&nm.m.length>1)?'<div style="font-size:13px;opacity:.75;margin-top:4px">أسماء السوق: '+esc(nm.m.slice(1).join(" · "))+'</div>':'')+
+    ((nm.s&&nm.s.length)?'<div style="font-size:13px;opacity:.75;margin-top:2px">بالعامية: '+esc(nm.s.join(" · "))+'</div>':'')+
+    '</a>';
+  });
+ });
+ return head("قاموس الأسماء","كل اسم بالعربي وجنبه الإنجليزي — وأسماء السوق والعامية")+'<div class="detail">'+backBtn("#/")+
+ '<div class="box"><h3>إزاي تستخدمه</h3><p>اكتب أي اسم — عربي، إنجليزي، أو الاسم اللي بتقوله في السوق — والقاموس يفلتر لوحده. دوس على أي سطر تروح لصفحة الشرح الكاملة.</p></div>'+
+ '<div class="searchwrap" style="margin:10px 0"><div class="searchbox">'+ico('search',18)+'<input id="gq" placeholder="دوّر على اسم القطعة أو الأداة..." oninput="filterNames()"></div></div>'+
+ '<div id="glist">'+rows+'</div></div><button class="speak-fab" id="fab" onclick="toggleSpeak()"></button>';
+}
+window.filterNames=function(){const el=document.getElementById("gq");const q=((el&&el.value)||"").trim().toLowerCase();const rs=document.querySelectorAll("#glist .grow");for(let i=0;i<rs.length;i++){const s=rs[i].getAttribute("data-s")||"";rs[i].style.display=(!q||s.indexOf(q)>=0)?"block":"none"}};
+
 function settingsPage(){
  const has=!!ttsKey();
  return head("الإعدادات والصوت","مفتاح Gemini وصوت ديشا")+'<div class="detail">'+backBtn("#/")+
@@ -1619,7 +1683,7 @@ function route(){
  else if(p[0]==="fam"){html=famDetail(p[1])}
  else if(p[0]==="tools"){html=toolsPage();nav="#/tools"}
  else if(p[0]==="tool"){html=toolDetail(p[1])}
- else if(p[0]==="settings"){html=settingsPage();nav="#/"}
+ else if(p[0]==="glossary"){html=namesPage();nav="#/"} else if(p[0]==="settings"){html=settingsPage();nav="#/"}
  else if(p[0]==="models"){html=modelsPage()}
  else if(p[0]==="model"){html=modelDetail(p[1])}
  else if(p[0]==="catalogs"){html=catalogsPage()}
