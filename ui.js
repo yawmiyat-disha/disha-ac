@@ -55,7 +55,8 @@ function partDetail(id){
   return '<div class="box"><h3>'+esc(s.h)+'</h3>'+
    ((s.p||[]).map(function(x){return '<p>'+x+'</p>'}).join(''))+
    (s.ol?'<ol>'+s.ol.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ol>':'')+
-   (s.list?'<ul>'+s.list.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul>':'')+'</div>';
+   (s.list?'<ul>'+s.list.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul>':'')+
+   (s.table?partTable(s.table):'')+'</div>';
  }).join('');
  return head(p.name,p.name_en)+'<div class="detail">'+backBtn("#/comps")+
   '<h2>'+esc(p.name)+'</h2><div class="lead">'+esc(p.name_en)+' — '+esc(p.brand)+'</div>'+
@@ -346,14 +347,25 @@ function catDetail(id){
 }
 
 /* ===== قسم البوردة ===== */
+function audioBtn(key,label){
+ if(!(window.DB&&DB.audio&&DB.audio[key]))return '';
+ return '<button class="btn" style="margin:8px 0 10px;display:inline-flex;align-items:center;gap:6px" onclick="playEntry(\''+key+'\')">▶ '+label+'</button>';
+}
+function partTable(t){
+ return '<div class="tscroll"><table style="border-collapse:collapse;width:100%;font-size:13px">'+
+  '<thead><tr>'+t.h.map(function(x){return '<th style="border-bottom:1px solid rgba(255,255,255,.18);padding:7px 6px;text-align:right;font-size:12.5px;opacity:.9">'+esc(x)+'</th>'}).join('')+'</tr></thead><tbody>'+
+  t.r.map(function(r){return '<tr>'+r.map(function(c,i){return '<td style="border-bottom:1px solid rgba(255,255,255,.07);padding:7px 6px;text-align:right;vertical-align:top'+(i===0?';font-weight:700;direction:ltr':'')+'">'+c+'</td>'}).join('')+'</tr>'}).join('')+
+  '</tbody></table></div>';
+}
 function boxesPage(){
  const B=(window.DB&&DB.boxes)||null;
  if(!B||!B.items)return notFound();
  return head('صناديق الكهربا','من الميدان — طابق اللي قدامك')+'<div class="detail">'+backBtn('#/')+
-  '<h2>صناديق الكهربا من الميدان</h2><p>'+esc(B.intro)+'</p>'+
+  '<h2>صناديق الكهربا من الميدان</h2>'+audioBtn('box:intro','اسمع مقدمة الصفحة')+'<p>'+esc(B.intro)+'</p>'+
   '<div class="box"><h3>أول 5 دقايق عند أي صندوق</h3><ol>'+B.steps.map(function(s){return '<li>'+esc(s)+'</li>'}).join('')+'</ol></div>'+
   B.items.map(function(it){
-   return '<div class="box"><h3>'+esc(it.t)+'</h3><img loading="lazy" src="'+it.f+'" alt="'+esc(it.t)+'" style="width:100%;border-radius:10px;display:block">'+
+   var bkey='box:'+String(it.id||'').replace('box-','');
+   return '<div class="box"><h3>'+esc(it.t)+'</h3>'+audioBtn(bkey,'اسمع الصورة دي')+'<img loading="lazy" src="'+it.f+'" alt="'+esc(it.t)+'" style="width:100%;border-radius:10px;display:block">'+
     '<p style="font-size:13.5px;margin:8px 0 0">'+esc(it.cap)+'</p>'+
     '<p style="font-size:13px;opacity:.85;margin:4px 0 0"><b>بص على إيه:</b> '+esc(it.look)+'</p>'+
     '<p style="font-size:11.5px;opacity:.6;margin:6px 0 0">'+esc(B.credit)+'</p></div>';
