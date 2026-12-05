@@ -37,7 +37,8 @@ function compsPage(){
  const pid={}; ps.forEach(function(p){pid[p.id]=1});
  const rest=DB.comps.filter(function(c){return !pid[c.id]});
  const pcard=ps.map(function(p){
-  return '<a class="card" href="#/part/'+p.id+'"><img src="'+p.imgs[0].f+'" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:10px;flex:0 0 auto">'+
+  const pic=(p.imgs&&p.imgs.length)?'<img src="'+p.imgs[0].f+'" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:10px;flex:0 0 auto">':'<div style="width:64px;height:64px;border-radius:10px;background:#16263c;flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-size:11px;opacity:.7;text-align:center;line-height:1.2">مفيش<br>صورة</div>';
+  return '<a class="card" href="#/part/'+p.id+'">'+pic+
    '<div style="flex:1"><div class="t">'+esc(p.name)+'</div><div class="s">'+esc(p.name_en)+' — '+esc(p.lead)+'</div></div><div style="color:var(--dim)">›</div></a>';
  });
  return listPage("المكونات",(ps.length?ps.length+" قطعة بالصور من الميدان · ":"")+rest.length+" قطعة — وظيفتها وإزاي تختبرها",pcard.concat(rest.map(function(c){return card("#/comp/"+c.id,c.n,c.en)})),"#/");
@@ -45,7 +46,7 @@ function compsPage(){
 function partDetail(id){
  const p=((window.DB&&DB.parts)||[]).filter(function(x){return x.id===id})[0];
  if(!p)return notFound();
- const imgs=p.imgs.map(function(im){
+ const imgs=(p.imgs||[]).map(function(im){
   return '<div class="box"><img src="'+im.f+'" alt="'+esc(p.name)+'" style="width:100%;border-radius:10px;display:block">'+
    '<p style="font-size:13.5px;margin:8px 0 0">'+esc(im.cap)+'</p>'+
    (im.look?'<p style="font-size:13px;opacity:.85;margin:4px 0 0"><b>بص على إيه:</b> '+esc(im.look)+'</p>':'')+
