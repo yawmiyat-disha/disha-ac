@@ -238,9 +238,29 @@ window.addEventListener("DOMContentLoaded",function(){
 if(document.readyState!=="loading"){route()}
 
 function catTable(g){
- const many=g.cols.length>2;
+ const phone=(window.innerWidth||1200)<560;
  let h='<div class="box"><h3>'+esc(g.t)+(g.en?' <span style="direction:ltr;font-size:12px;opacity:.6">'+esc(g.en)+'</span>':'')+'</h3>';
- if(many) h+='<div class="scrollhint">اسحب الجدول لليسار ← عشان تشوف باقي الموديلات</div>';
+ function cells(i){return g.rows.map(function(r){return {ar:r.ar,en:r.en||'',unit:r.unit||'',v:((r.v[i]||'')+'').trim()}}).filter(function(x){return x.v})}
+ function pick(items,re){return items.filter(function(x){return re.test(x.en)})[0]||null}
+ function row(x){return '<div class="mrow"><div class="mk">'+esc(x.ar)+(x.unit?' <span class="mu">'+esc(x.unit)+'</span>':'')+'</div><div class="mv">'+esc(x.v)+'</div></div>'}
+ if(phone){
+  if(g.cols.length===1){
+   h+=cells(0).map(row).join('');
+   return h+'</div>';
+  }
+  h+=g.cols.map(function(c,i){
+    const items=cells(i);
+    const liq=pick(items,/liquid/i), gas=pick(items,/^gas/i), amp=pick(items,/current/i), fuse=pick(items,/fuse/i), hp=pick(items,/horse power/i);
+    const kw=pick(items,/cooling capacity.*\(kw\)/i)||pick(items,/cooling capacity/i);
+    const head=[hp?hp.v+' HP':null, kw?kw.v+' kW':null, liq?'سائل '+liq.v:null, gas?'سحب '+gas.v:null, amp?amp.v+' A':null].filter(Boolean).join(' · ');
+    const first=[liq,gas,kw,amp,fuse].filter(Boolean);
+    const rest=items.filter(function(x){return first.indexOf(x)<0});
+    return '<div class="mcard"><div class="mt">'+esc(c)+'</div>'+(head?'<div class="ms">'+esc(head)+'</div>':'')+
+      first.map(row).join('')+(rest.length?'<div class="mrest">'+rest.map(row).join('')+'</div>':'')+'</div>';
+  }).join('');
+  return h+'</div>';
+ }
+ if(g.cols.length>2) h+='<div class="scrollhint">اسحب الجدول لليسار ← عشان تشوف باقي الموديلات</div>';
  h+='<div class="tscroll"><table class="ctab"><thead><tr><th class="lbl">البيان</th>'+
  g.cols.map(function(c){return '<th>'+esc(c)+'</th>'}).join('')+
  '</tr></thead><tbody>'+
