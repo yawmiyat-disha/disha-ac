@@ -238,14 +238,15 @@ window.addEventListener("DOMContentLoaded",function(){
 if(document.readyState!=="loading"){route()}
 
 function catTable(g){
- let h='<div class="box"><h3>'+esc(g.t)+(g.en?' <span style="direction:ltr;font-size:12px;opacity:.6">'+esc(g.en)+'</span>':'')+'</h3>'+
- '<div style="overflow-x:auto"><table style="border-collapse:collapse;font-size:13px;min-width:100%"><thead><tr>'+
- '<th style="position:sticky;inset-inline-start:0;background:#101d31;text-align:right;padding:8px;white-space:nowrap;z-index:2">البيان</th>'+
- g.cols.map(function(c){return '<th style="direction:ltr;padding:8px;white-space:nowrap;color:#e0a04a">'+esc(c)+'</th>'}).join('')+
+ const many=g.cols.length>2;
+ let h='<div class="box"><h3>'+esc(g.t)+(g.en?' <span style="direction:ltr;font-size:12px;opacity:.6">'+esc(g.en)+'</span>':'')+'</h3>';
+ if(many) h+='<div class="scrollhint">اسحب الجدول لليسار ← عشان تشوف باقي الموديلات</div>';
+ h+='<div class="tscroll"><table class="ctab"><thead><tr><th class="lbl">البيان</th>'+
+ g.cols.map(function(c){return '<th>'+esc(c)+'</th>'}).join('')+
  '</tr></thead><tbody>'+
  g.rows.map(function(r){
-  return '<tr><td style="position:sticky;inset-inline-start:0;background:#101d31;padding:8px;white-space:nowrap;z-index:1"><b>'+esc(r.ar)+'</b><div style="direction:ltr;font-size:11px;opacity:.55">'+esc(r.en)+(r.unit?' ('+esc(r.unit)+')':'')+'</div></td>'+
-  r.v.map(function(x){return '<td style="padding:8px;direction:ltr;white-space:nowrap;border-bottom:1px solid rgba(255,255,255,.06)">'+esc(x||"-")+'</td>'}).join('')+'</tr>';
+  return '<tr><td class="lbl"><b>'+esc(r.ar)+'</b><div class="en">'+esc(r.en)+(r.unit?' ('+esc(r.unit)+')':'')+'</div></td>'+
+  r.v.map(function(x){return '<td>'+esc(x||"-")+'</td>'}).join('')+'</tr>';
  }).join('')+'</tbody></table></div></div>';
  return h;
 }
