@@ -946,6 +946,11 @@ DB.brands.push(
 
 </script>
 <script>
+/* خريطة الصوت: مفتاح الإدخال -> ملف الشرح بصوت ديشا. بتتولّد وقت البناء من مجلد audio/ */
+DB.audio = window.DB.audio || {};
+
+</script>
+<script>
 /* ديشا تكييف — مرجع التكييف والـ VRV. شغل محلي، مجاني، بيشتغل من غير نت بعد أول فتحة */
 const APP_V=1, $=s=>document.querySelector(s), app=$("#app");
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -999,8 +1004,35 @@ function updateFab(){
  f.innerHTML=ico(SPEAKING?"stop":"sound",26);
  f.setAttribute("aria-label",SPEAKING?"وقف القراءة":"اسمع الشرح");
 }
+
+/* ===== تشغيل صوت ديشا المسجّل (مع الرجوع لصوت الجهاز لو الملف مش موجود) ===== */
+let AU=null, AUKEY=null;
+function stopAudio(){if(AU){try{AU.pause()}catch(e){}AU=null}AUKEY=null;if(SPEAKING){SPEAKING=false;updateFab()}}
+function currentKey(){
+ const p=(location.hash||"").replace(/^#\/?/,"").split("/").filter(Boolean);
+ if(p[0]==="type"&&p[1])return "type:"+p[1];
+ if(p[0]==="comp"&&p[1])return "comp:"+p[1];
+ if(p[0]==="basic"&&p[1])return "basic:"+p[1];
+ if(p[0]==="symptom"&&p[1])return "symptom:"+p[1];
+ if(p[0]==="fam"&&p[1])return "fam:"+p[1];
+ if(p[0]==="code"&&p[1])return "code:"+p[1]+"|"+decodeURIComponent(p[2]||"");
+ return null;
+}
+function playEntry(k){
+ const src=(window.DB&&DB.audio&&DB.audio[k])||null;
+ if(!src)return false;
+ try{speechSynthesis.cancel()}catch(e){}
+ stopAudio();
+ AU=new Audio(src); AUKEY=k; SPEAKING=true; updateFab();
+ AU.onended=function(){SPEAKING=false;AU=null;updateFab()};
+ AU.onerror=function(){SPEAKING=false;AU=null;updateFab();speak($("#app").innerText||"")};
+ const pr=AU.play(); if(pr&&pr.catch)pr.catch(function(){SPEAKING=false;updateFab();speak($("#app").innerText||"")});
+ return true;
+}
+
 function toggleSpeak(){
- if(SPEAKING){stopSpeak();return}
+ if(SPEAKING){stopSpeak();stopAudio();return}
+ const k=currentKey(); if(k&&playEntry(k))return;
  speak($("#app").innerText||"");
 }
 
@@ -1190,6 +1222,7 @@ function onSearch(v){state.q=v;clearTimeout(__t);__t=setTimeout(function(){const
 function onCodeQ(v){state.q=v;clearTimeout(__c);__c=setTimeout(function(){route()},180)}
 function setBrand(id){state.brand=id;state.q="";route()}
 function route(){
+ try{stopAudio()}catch(e){}
  const h=location.hash||"#/";
  const p=h.replace(/^#\/?/,"").split("/").filter(Boolean);
  window.scrollTo(0,0);
