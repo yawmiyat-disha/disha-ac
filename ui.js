@@ -43,6 +43,19 @@ function compsPage(){
  });
  return listPage("المكونات",(ps.length?ps.length+" قطعة بالصور من الميدان · ":"")+rest.length+" قطعة — وظيفتها وإزاي تختبرها",pcard.concat(rest.map(function(c){return card("#/comp/"+c.id,c.n,c.en)})),"#/");
 }
+function partFigure(m){
+ var dots=(m.hot||[]).map(function(h,i){
+  return '<span style="position:absolute;left:'+h.x+'%;top:'+h.y+'%;transform:translate(-50%,-50%);width:26px;height:26px;border-radius:50%;background:#ff7a1a;color:#111;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px rgba(0,0,0,.45)">'+(i+1)+'</span>';
+ }).join('');
+ var legend=(m.hot||[]).map(function(h,i){
+  return '<li><b>'+(i+1)+'.</b> '+esc(h.t)+'</li>';
+ }).join('');
+ return '<div class="box"><div style="position:relative;display:inline-block;width:100%">'+
+  '<img src="'+m.f+'" alt="'+esc(m.alt||'')+'" style="width:100%;border-radius:10px;display:block">'+dots+'</div>'+
+  (m.cap?'<p style="font-size:13.5px;margin:8px 0 0">'+esc(m.cap)+'</p>':'')+
+  (legend?'<ol style="font-size:13px;margin:8px 0 0;padding-right:18px;line-height:1.8">'+legend+'</ol>':'')+
+  (m.cred?'<p style="font-size:11.5px;opacity:.6;margin:6px 0 0">'+esc(m.cred)+'</p>':'')+'</div>';
+}
 function partDetail(id){
  const p=((window.DB&&DB.parts)||[]).filter(function(x){return x.id===id})[0];
  if(!p)return notFound();
@@ -57,6 +70,7 @@ function partDetail(id){
    ((s.p||[]).map(function(x){return '<p>'+x+'</p>'}).join(''))+
    (s.ol?'<ol>'+s.ol.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ol>':'')+
    (s.list?'<ul>'+s.list.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul>':'')+
+   (s.img?partFigure(s.img):'')+
    (s.table?partTable(s.table):'')+'</div>';
  }).join('');
  return head(p.name,p.name_en)+'<div class="detail">'+backBtn("#/comps")+
