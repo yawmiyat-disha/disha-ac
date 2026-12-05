@@ -13,6 +13,7 @@ function home(){
 '<button class="tile" onclick="go(\'#/glossary\')">'+ico('tag',24)+'<span class="tt">قاموس الأسماء</span><span class="ct">عربي وإنجليزي وأسماء السوق</span></button>'+
  '<button class="tile" onclick="go(\'#/tools\')">'+ico('wrench',24)+'<span class="tt">العدد والأدوات</span><span class="ct">'+DB.tools.length+' أداة وطريقة استخدامها</span></button>'+
  '<button class="tile" onclick="go(\'#/models\')">'+ico('tag',24)+'<span class="tt">أرقام الموديلات</span><span class="ct">اقرا اسم الموديل</span></button>'+
+ '<button class="tile" onclick="go(\'#/boards\')">'+ico('gear',24)+'<span class="tt">البوردة</span><span class="ct">'+(((window.DB.boards||[]).length))+' لوحة بمنافذها وأكوادها</span></button>'+
  '<button class="tile wide" onclick="go(\'#/catalogs\')">'+ico('lib',24)+'<span class="tt">الكتالوجات المترجمة</span><span class="ct">'+((window.DB.catIndex||[]).length)+' كتالوج مترجم · يفتح بدون نت</span></button>'+
  '</div><div class="hint">الأكواد كلها من أدلة خدمة الشركات نفسها. لو الكود مش موجود، ابعت صورة الشاشة وأنا أضيفه.</div>';
 }
@@ -207,6 +208,7 @@ function route(){
  else if(p[0]==="models"){html=modelsPage()}
  else if(p[0]==="model"){html=modelDetail(p[1])}
  else if(p[0]==="catalogs"){html=catalogsPage()}
+ else if(p[0]==="boards"){html=boardsPage();nav="#/"} else if(p[0]==="board"){html=boardDetail(p[1])}
  else if(p[0]==="search"){html=searchPage();nav="#/search"}
  else html=notFound();
  app.innerHTML=html;
@@ -300,6 +302,54 @@ function catDetail(id){
  c.groups.map(function(g,i){return catTable(g,c.id,i)}).join('')+
  (c.notes&&c.notes.length?'<div class="box"><h3>ملاحظات</h3><ul>'+c.notes.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></div>':'')+
  '</div><button class="speak-fab" id="fab" onclick="toggleSpeak()"></button>';
+}
+
+/* ===== قسم البوردة ===== */
+function boardsPage(){
+ const bs=(window.DB&&DB.boards)||[];
+ return listPage("البوردة",bs.length+" لوحة — كل منفذ ووظيفته والكود اللي بيطلع منه",
+  bs.map(function(b){return card("#/board/"+b.id,b.name,b.brand_en+" · "+b.conn.length+" منفذ")}),"#/");
+}
+function boardConnBox(c){
+ return '<div class="box" style="margin:8px 0;padding:10px 12px">'+
+  '<div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline">'+
+   '<b dir="ltr" style="font-size:15px">'+esc(c.cn)+'</b>'+
+   (c.code?'<span class="chip">'+esc(c.code)+'</span>':'<span style="font-size:11.5px;opacity:.55">الكود غير مؤكد في المانوال</span>')+
+  '</div>'+
+  '<div style="font-size:13px;opacity:.9;margin-top:2px">'+esc(c.name)+'</div>'+
+  '<div style="font-size:13px;margin-top:6px">'+esc(c.what)+'</div>'+
+  (c.off?'<div style="font-size:13px;margin-top:4px"><span style="opacity:.65">لو مش متوصل: </span>'+esc(c.off)+'</div>':'')+
+  ((c.pins&&c.pins.length)?'<details style="margin-top:6px"><summary style="font-size:12.5px;opacity:.75">أطراف المنفذ من المانوال</summary><div dir="ltr" style="font-size:12px;text-align:left;margin-top:4px;line-height:1.6">'+esc(c.pins.join(' · '))+'</div></details>':'')+
+  (c.src==='function'?'<div style="font-size:11.5px;opacity:.55;margin-top:6px">الشرح هنا قراءة من اسم المنفذ المطبوع على اللوحة، مش نص من المانوال.</div>':'')+
+ '</div>';
+}
+function boardDetail(id){
+ const b=((window.DB&&DB.boards)||[]).filter(function(x){return x.id===id})[0];
+ if(!b)return notFound();
+ const conns=b.conn.map(boardConnBox).join('');
+ const faults=b.faults.map(function(f){
+  return '<div class="box" style="margin:8px 0;padding:10px 12px"><b dir="ltr" style="font-size:14px">'+esc(f[0])+'</b>'+
+   '<div style="font-size:13px;margin-top:4px">'+esc(f[1])+'</div>'+
+   '<div style="margin-top:6px;font-size:13px">'+(f[2].indexOf('غير')===0?'<span style="opacity:.6">'+esc(f[2])+'</span>':'<span class="chip">'+esc(f[2])+'</span>')+'</div></div>';
+ }).join('');
+ return head(b.name,b.name_en)+'<div class="detail">'+backBtn("#/boards")+
+  '<h2>'+esc(b.name)+'</h2><div class="lead">'+esc(b.brand)+' — '+esc(b.name_en)+'</div>'+
+  '<div class="box"><h3>اللوحة دي إيه وفين مكانها</h3><p>'+esc(b.what)+'</p></div>'+
+  '<div class="box"><h3>مكوناتها الرئيسية</h3><div style="display:flex;flex-wrap:wrap;gap:6px">'+b.blocks.map(function(x){return '<span class="chip">'+esc(x)+'</span>'}).join('')+'</div>'+
+   '<p style="font-size:12.5px;opacity:.7;margin-top:8px">ده ترتيب الكتل على اللوحة: التغذية والفلتر، ثم الإنفرتر، ثم الاتصال، ثم مداخل الحساسات، ثم مخارج الريلاي، وفي النص المعالج.</p></div>'+
+  '<div class="box"><h3>صورة اللوحة</h3><img src="'+b.img+'" alt="'+esc(b.name)+'" style="width:100%;border-radius:10px;display:block">'+
+   '<p style="font-size:12.5px;opacity:.85;margin-top:8px">في الصورة اللوحة نفسها من المانوال: الصورة الحقيقية فوق والرسم المرقّم تحت. الأرقام على الرسم هي نفس أرقام المنافذ في الجدول اللي تحت، فتقدر تلاقي المنفذ على اللوحة.</p>'+
+   '<p style="font-size:12px;opacity:.6;direction:ltr;text-align:left;margin-top:4px">'+esc(b.src)+'</p></div>'+
+  '<div class="box"><h3>المنافذ واحد واحد</h3><p style="font-size:12.5px;opacity:.75">الاسم المطبوع على اللوحة أول كل منفذ، وتحته وظيفته، وبعدها اللي يحصل لو فاصل، والكود لو المانوال ذكره.</p>'+conns+'</div>'+
+  '<div class="box"><h3>جدول الأعطال</h3><p style="font-size:12.5px;opacity:.75">منفذ أو مكوّن ← الأعراض ← الكود. الكود مكتوب بس لو المانوال قاله.</p>'+faults+'</div>'+
+  '<div class="box"><h3>المشتبه بهم في الشغل</h3><ul>'+
+   '<li><b>مكثفات منتفخة:</b> بص على قمة العلبة. المنتفخ أو اللي عليه أثر سايل يتغير، وبعد الفك قيس السعة بالملتيميتر على وضع الميكروفراد، والقراية لازم تكون قريبة من المكتوب على العلبة.</li>'+
+   '<li><b>ريلاي محروق:</b> ريحة حرام ولسان أسود على الأطراف. قيس الكويل بالأوم، والكونتاكتات على وضع البزر وهي مفصولة الكهربا.</li>'+
+   '<li><b>IPM مقفول (short):</b> قيس بين كل طرف من U وV وW وبين الموجب والسالب في لينك الـDC على وضع الدايود. القراية القريبة من صفر على أكتر من طرف معناها موديول مقفول.</li>'+
+   '<li><b>لحام مشقوق على أرجل المنفذ:</b> بص بالعين أو بالعدسة على أرجل المنافذ اللي بتتحرك. اللحام المشقوق بيعمل عطل بييجي ويختفي مع الاهتزاز.</li>'+
+   '<li><b>أطراف محروقة أو واسعة:</b> المنفذ نفسه لو لسانه واسع بيعمل اتصال مرة وآخر لأ. اسحب السلك براحة، لو طلع بسهولة يبقى الطرف واسع.</li></ul>'+
+   '<p style="font-size:12px;opacity:.6">الاختبارات دي من الشغل الميداني، مش نص من المانوال.</p></div>'+
+  '</div><button class="speak-fab" id="fab" onclick="toggleSpeak()"></button>';
 }
 
 function catalogsPage(){
