@@ -1,5 +1,5 @@
 /* 1) صوت صفحة الكومبريسور: الأقسام الأربعة اللي اتسجلت من جديد (من غير أسماء قنوات)
-   2) حارس الكونتاكتور: مفيش زرار صوت غير لما الملفات تبقى مرفوعة فعلاً */
+   2) صوت صفحة الكونتاكتور: تسعة أقسام، مقطع لكل قسم */
 (function(){
 var DB=window.DB;if(!DB)return;
 DB.audio=DB.audio||{};
@@ -28,5 +28,12 @@ if(p){
 }
 
 var c=(DB.parts||[]).filter(function(x){return x.id==="contactor"})[0];
-if(c)(c.secs||[]).forEach(function(s){ if(s.audio&&s.audio.indexOf("part:contactor:")===0)s.audio=null; });
+if(c){
+  (c.secs||[]).forEach(function(s,i){
+    var nn=("0"+(i+1)).slice(-2);
+    var k="part:contactor:"+nn;
+    DB.audio[k]="./part-contactor-"+nn+".mp3?v=1";
+    s.audio=k;
+  });
+}
 })();
