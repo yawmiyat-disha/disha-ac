@@ -1055,7 +1055,7 @@ Object.assign(DB.names, {
 <script>
 var DB = window.DB = window.DB || {};
 DB.catIndex = [
- {id:"daikin", n:"دايكن", en:"Daikin", d:"FTXS / RXS سبليت — 14 موديل، جدول كامل"}
+ {id:"daikin", n:"دايكن", en:"Daikin", v:2, d:"FTXS / RXS سبليت — 14 موديل، جدول كامل"}
 ];
 
 </script>
@@ -1733,7 +1733,7 @@ function catDetail(id){
  if(!window.CAT||!CAT[id]){
   if(window.__catLoad!==id){
    window.__catLoad=id;
-   const sc=document.createElement('script');sc.src='./cat/'+id+'.js';
+   const sc=document.createElement('script');sc.src='./cat/'+id+'.js?v='+((((window.DB.catIndex||[]).filter(function(x){return x.id===id})[0]||{}).v)||'1');
    sc.onload=function(){window.__catLoad=null;route()};
    sc.onerror=function(){window.__catLoad=null};
    document.head.appendChild(sc);
@@ -1795,7 +1795,7 @@ function mdataPage(){
    window.__mdLoad=1;
    let n=0;
    missing.forEach(function(c){
-    const sc=document.createElement('script');sc.src='./cat/'+c.id+'.js';
+    const sc=document.createElement('script');sc.src='./cat/'+c.id+'.js?v='+(c.v||'1');
     sc.onload=sc.onerror=function(){n++;if(n===missing.length){window.__mdLoad=0;route()}};
     document.head.appendChild(sc);
    });
