@@ -248,14 +248,21 @@ function catTable(g){
    h+=cells(0).map(row).join('');
    return h+'</div>';
   }
+  if(g.cols.length>1) h+='<div class="mlegend">L = خط السائل · G = خط السحب · kW = سعة التبريد · A = الأمبير</div>';
   h+=g.cols.map(function(c,i){
     const items=cells(i);
     const liq=pick(items,/liquid/i), gas=pick(items,/^gas/i), amp=pick(items,/current/i), fuse=pick(items,/fuse/i), hp=pick(items,/horse power/i);
     const kw=pick(items,/cooling capacity.*\(kw\)/i)||pick(items,/cooling capacity/i);
-    const head=[hp?hp.v+' HP':null, kw?kw.v+' kW':null, liq?'سائل '+liq.v:null, gas?'سحب '+gas.v:null, amp?amp.v+' A':null].filter(Boolean).join(' · ');
+    const chips=[];
+    if(hp) chips.push('HP '+hp.v);
+    if(kw) chips.push(kw.v+' kW');
+    if(liq) chips.push('L '+liq.v);
+    if(gas) chips.push('G '+gas.v);
+    if(amp) chips.push(amp.v+' A');
+    const head=chips.length?'<div class="ms" dir="ltr">'+chips.map(function(x){return '<span class="chip">'+esc(x)+'</span>'}).join('')+'</div>':'';
     const first=[liq,gas,kw,amp,fuse].filter(Boolean);
     const rest=items.filter(function(x){return first.indexOf(x)<0});
-    return '<div class="mcard"><div class="mt">'+esc(c)+'</div>'+(head?'<div class="ms">'+esc(head)+'</div>':'')+
+    return '<div class="mcard"><div class="mt">'+esc(c)+'</div>'+head+
       first.map(row).join('')+(rest.length?'<div class="mrest">'+rest.map(row).join('')+'</div>':'')+'</div>';
   }).join('');
   return h+'</div>';
