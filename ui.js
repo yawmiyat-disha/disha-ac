@@ -229,16 +229,19 @@ window.addEventListener("DOMContentLoaded",function(){
 });
 if(document.readyState!=="loading"){route()}
 
-function guideBox(g){
+function guideBox(g,cid,gi){
  if(!g.guide)return '';
  const gd=g.guide;
+ const gkey='cat:'+cid+':'+gi;
+ const hasA=!!(window.DB&&DB.audio&&DB.audio[gkey]);
  return '<div class="box" style="border:1px solid rgba(224,160,74,.45)"><h3 style="color:#e0a04a">شرح الجدول</h3>'+
+ (hasA?'<button class="btn" style="margin:0 0 12px;display:inline-flex;align-items:center;gap:6px" onclick="playEntry(\''+gkey+'\')">▶ اسمع شرح الجدول</button>':'')+
  '<p>'+esc(gd.intro)+'</p>'+
  gd.cols.map(function(c){return '<div style="margin:0 0 10px"><div style="font-weight:700;font-size:14px">'+esc(c[0])+'</div><div style="font-size:14px;opacity:.85;line-height:1.6">'+esc(c[1])+'</div></div>'}).join('')+
  '<div style="margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.1)"><b>في الشغل:</b> '+esc(gd.use)+'</div>'+
  '<div style="margin-top:10px"><b>مثال:</b> '+esc(gd.ex)+'</div></div>';
 }
-function catTable(g){ return guideBox(g)+catTableInner(g); }
+function catTable(g,cid,gi){ return guideBox(g,cid,gi)+catTableInner(g); }
 function catTableInner(g){
  const phone=(window.innerWidth||1200)<560;
  let h='<div class="box"><h3>'+esc(g.t)+(g.en?' <span style="direction:ltr;font-size:12px;opacity:.6">'+esc(g.en)+'</span>':'')+'</h3>';
@@ -294,7 +297,7 @@ function catDetail(id){
  return head(c.n+' — كتالوج مترجم',c.title_en)+'<div class="detail">'+backBtn('#/catalogs')+
  '<h2>'+esc(c.n)+'</h2><div class="lead">'+esc(c.title_ar)+'</div><div class="lead" style="direction:ltr;text-align:left;opacity:.65">'+esc(c.title_en)+'</div>'+
  '<div class="box"><h3>المصدر</h3><p style="direction:ltr;text-align:left;font-size:13px">'+esc(c.src)+'</p><p style="font-size:13px;opacity:.8">'+esc(c.note_ar)+'</p></div>'+
- c.groups.map(catTable).join('')+
+ c.groups.map(function(g,i){return catTable(g,c.id,i)}).join('')+
  (c.notes&&c.notes.length?'<div class="box"><h3>ملاحظات</h3><ul>'+c.notes.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></div>':'')+
  '</div><button class="speak-fab" id="fab" onclick="toggleSpeak()"></button>';
 }
