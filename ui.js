@@ -376,7 +376,7 @@ function boardDetail(id){
   listenBtn('board:'+b.id,'▶ اسمع شرح اللوحة')+
   '<div class="box"><h3>اللوحة دي إيه وفين مكانها</h3><p>'+esc(b.what)+'</p></div>'+
   '<div class="box"><h3>مكوناتها الرئيسية</h3><div style="display:flex;flex-wrap:wrap;gap:6px">'+b.blocks.map(function(x){return '<span class="chip">'+esc(x)+'</span>'}).join('')+'</div>'+
-   '<p style="font-size:12.5px;opacity:.7;margin-top:8px">ده ترتيب الكتل على اللوحة: التغذية والفلتر، ثم الإنفرتر، ثم الاتصال، ثم مداخل الحساسات، ثم مخارج الريلاي، وفي النص المعالج.</p></div>'+
+   (b.id.indexOf('samsung')===0?'<p style="font-size:12.5px;opacity:.7;margin-top:8px">ده ترتيب الكتل على اللوحة: التغذية والفلتر، ثم الإنفرتر، ثم الاتصال، ثم مداخل الحساسات، ثم مخارج الريلاي، وفي النص المعالج.</p>':'')+'</div>'+
   (b.img?'<div class="box"><h3>صورة اللوحة</h3><img src="'+b.img+'" alt="'+esc(b.name)+'" style="width:100%;border-radius:10px;display:block">'+
    '<p style="font-size:12.5px;opacity:.85;margin-top:8px">في الصورة اللوحة نفسها من المانوال: الصورة الحقيقية فوق والرسم المرقّم تحت. الأرقام على الرسم هي نفس أرقام المنافذ في الجدول اللي تحت، فتقدر تلاقي المنفذ على اللوحة.</p>'+
    '<p style="font-size:12px;opacity:.6;direction:ltr;text-align:left;margin-top:4px">'+esc(b.src)+'</p></div>':
