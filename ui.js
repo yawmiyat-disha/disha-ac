@@ -66,7 +66,7 @@ function partDetail(id){
    '<p style="font-size:11.5px;opacity:.6;margin:6px 0 0">'+esc(im.cred)+'</p></div>';
  }).join('');
  const secs=(p.secs||[]).map(function(s){
-  return '<div class="box"><h3>'+esc(s.h)+'</h3>'+
+  return '<div class="box"><h3>'+esc(s.h)+'</h3>'+((s.audio&&window.DB&&DB.audio&&DB.audio[s.audio])?audioBtn(s.audio,'اسمع القسم ده'):'')+
    ((s.p||[]).map(function(x){return '<p>'+x+'</p>'}).join(''))+
    (s.ol?'<ol>'+s.ol.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ol>':'')+
    (s.list?'<ul>'+s.list.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul>':'')+
@@ -76,7 +76,7 @@ function partDetail(id){
  return head(p.name,p.name_en)+'<div class="detail">'+backBtn("#/comps")+
   '<h2>'+esc(p.name)+'</h2><div class="lead">'+esc(p.name_en)+' — '+esc(p.brand)+'</div>'+
   listenBtn('part:'+p.id)+'<p>'+esc(p.lead)+'</p>'+
-  ((p.names&&p.names.length)?'<div class="box"><h3>أسماء تانية</h3><div style="display:flex;flex-wrap:wrap;gap:6px">'+p.names.map(function(n){return '<span class="chip">'+esc(n)+'</span>'}).join('')+'</div></div>':'')+
+  ((p.names&&p.names.length)?'<div class="box"><h3>أسماء تانية</h3>'+((p.namesAudio&&window.DB&&DB.audio&&DB.audio[p.namesAudio])?audioBtn(p.namesAudio,'اسمع القسم ده'):'')+'<div style="display:flex;flex-wrap:wrap;gap:6px">'+p.names.map(function(n){return '<span class="chip">'+esc(n)+'</span>'}).join('')+'</div></div>':'')+
   imgs+secs+
   '<div class="src">'+(p.src||[]).map(esc).join('<br>')+'</div>'+
   '</div><button class="speak-fab" id="fab" onclick="toggleSpeak()"></button>';
