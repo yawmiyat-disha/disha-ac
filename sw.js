@@ -1,8 +1,13 @@
-const C="disha-ac-v2";
-const F=["./","./index.html","./manifest.json","./5-icon-192.png","./6-icon-512.png"];
-self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F).catch(()=>{})).then(()=>self.skipWaiting()))});
+const C="disha-ac-v3";
+self.addEventListener("install",e=>{self.skipWaiting()});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",e=>{
- if(e.request.method!=="GET")return;
- e.respondWith(fetch(e.request).then(res=>{const cl=res.clone();caches.open(C).then(c=>c.put(e.request,cl)).catch(()=>{});return res}).catch(()=>caches.match(e.request).then(r=>r||caches.match("./index.html"))));
+ const req=e.request;
+ if(req.method!=="GET")return;
+ const isDoc=req.mode==="navigate"||(req.headers.get("accept")||"").indexOf("text/html")>=0;
+ if(isDoc){
+   e.respondWith(fetch(req,{cache:"no-store"}).then(res=>{const cl=res.clone();caches.open(C).then(c=>c.put("./index.html",cl)).catch(()=>{});return res}).catch(()=>caches.match("./index.html").then(r=>r||caches.match("./"))));
+   return;
+ }
+ e.respondWith(caches.match(req).then(r=>r||fetch(req).then(res=>{const cl=res.clone();caches.open(C).then(c=>c.put(req,cl)).catch(()=>{});return res})));
 });
