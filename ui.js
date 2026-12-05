@@ -229,7 +229,17 @@ window.addEventListener("DOMContentLoaded",function(){
 });
 if(document.readyState!=="loading"){route()}
 
-function catTable(g){
+function guideBox(g){
+ if(!g.guide)return '';
+ const gd=g.guide;
+ return '<div class="box" style="border:1px solid rgba(224,160,74,.45)"><h3 style="color:#e0a04a">شرح الجدول</h3>'+
+ '<p>'+esc(gd.intro)+'</p>'+
+ gd.cols.map(function(c){return '<div style="margin:0 0 10px"><div style="font-weight:700;font-size:14px">'+esc(c[0])+'</div><div style="font-size:14px;opacity:.85;line-height:1.6">'+esc(c[1])+'</div></div>'}).join('')+
+ '<div style="margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.1)"><b>في الشغل:</b> '+esc(gd.use)+'</div>'+
+ '<div style="margin-top:10px"><b>مثال:</b> '+esc(gd.ex)+'</div></div>';
+}
+function catTable(g){ return guideBox(g)+catTableInner(g); }
+function catTableInner(g){
  const phone=(window.innerWidth||1200)<560;
  let h='<div class="box"><h3>'+esc(g.t)+(g.en?' <span style="direction:ltr;font-size:12px;opacity:.6">'+esc(g.en)+'</span>':'')+'</h3>';
  function cells(i){return g.rows.map(function(r){return {ar:r.ar,en:r.en||'',unit:r.unit||'',v:((r.v[i]||'')+'').trim()}}).filter(function(x){return x.v})}
