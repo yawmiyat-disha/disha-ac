@@ -71,7 +71,7 @@ function partDetail(id){
    (s.ol?'<ol>'+s.ol.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ol>':'')+
    (s.list?'<ul>'+s.list.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul>':'')+
    (s.img?partFigure(s.img):'')+
-   (s.table?partTable(s.table):'')+'</div>';
+   (s.table?partTable(s.table):'')+((s.p2||[]).map(function(x){return '<p>'+x+'</p>'}).join(''))+'</div>';
  }).join('');
  return head(p.name,p.name_en)+'<div class="detail">'+backBtn("#/comps")+
   '<h2>'+esc(p.name)+'</h2><div class="lead">'+esc(p.name_en)+' — '+esc(p.brand)+'</div>'+
